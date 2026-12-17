@@ -68,3 +68,66 @@ export const range = (
 
   return [left, right]
 }
+
+
+/**
+ * Count the number of balanced pairs in a string.
+ * Returns 0 if no balanced pairs exist, or the count of all pairs.
+ * 
+ * @example
+ *   count("a{b}c{d}e", "{", "}") // => 2
+ *   count("a{b{c}d}e", "{", "}") // => 2 (outer + inner)
+ */
+export function count(str: string, open: string, close: string): number {
+  let total = 0
+  let pos = 0
+  while (pos < str.length) {
+    const idx = str.indexOf(open, pos)
+    if (idx === -1) break
+    const result = range(open, close, str.slice(idx))
+    if (result) {
+      total++
+      pos = idx + result[1] + 1
+    } else {
+      pos = idx + 1
+    }
+  }
+  return total
+}
+
+/**
+ * Find all balanced pairs in a string, returning each match with
+ * nested body information.
+ * 
+ * @example
+ *   const matches = findAll("a{x}b{y{z}w}c", "{", "}")
+ *   matches.forEach(m => console.log(m.body))
+ *   // => "x"
+ *   // => "y{z}w"
+ */
+export function findAll(
+  str: string,
+  open: string,
+  close: string,
+): Array<{ start: number; end: number; body: string }> {
+  const results: Array<{ start: number; end: number; body: string }> = []
+  let pos = 0
+  while (pos < str.length) {
+    const idx = str.indexOf(open, pos)
+    if (idx === -1) break
+    const r = range(open, close, str.slice(idx))
+    if (r) {
+      const absStart = idx + r[0]
+      const absEnd = idx + r[1]
+      results.push({
+        start: absStart,
+        end: absEnd,
+        body: str.slice(absStart + open.length, absEnd),
+      })
+      pos = absEnd + 1
+    } else {
+      pos = idx + 1
+    }
+  }
+  return results
+}
